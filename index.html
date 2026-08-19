@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeBuild — Product Spec Generator for AI Coding Tools</title>
+  <meta name="description" content="Answer 10 questions about your app idea and get a structured spec — user stories, data model, component list, and API routes — ready to paste into Cursor, Bolt, v0, or Replit. Runs fully in your browser." />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">VB</div>
+        <div><h1>VibeBuild</h1></div>
+      </div>
+      <p class="tagline">
+        Answer 10 questions about your app idea and get a structured spec — user stories, data model,
+        component list, and API routes — formatted to paste straight into Cursor, Bolt, v0, or Replit.
+        Everything runs in your browser. No account, no API, nothing uploaded.
+      </p>
+      <nav class="header-links" aria-label="Links">
+        <a href="#builder">Build a spec</a>
+        <a href="#output-card">Output</a>
+        <a href="https://github.com/Dukotah/vibebuild">Source</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="layout">
+        <!-- ── The 10-question form ─────────────────────────────────────── -->
+        <section class="card" id="builder" aria-labelledby="builder-h">
+          <h2 id="builder-h">Your idea, in 10 questions</h2>
+          <p class="hint">Fill what you can. Only the pitch, main action, and one feature are required.</p>
+
+          <div class="examples" id="examples" aria-label="Load an example">
+            <span class="hint" style="align-self:center;margin:0 4px 0 0;">Try:</span>
+          </div>
+
+          <form onsubmit="return false;">
+            <div class="q">
+              <label for="pitch"><span class="num">1</span>What does your app do, in one sentence?</label>
+              <input type="text" id="pitch" placeholder="A habit tracker that nudges you when you break a streak." />
+            </div>
+
+            <div class="q">
+              <label for="audience"><span class="num">2</span>Who uses it?</label>
+              <input type="text" id="audience" placeholder="Busy people trying to build daily habits." />
+            </div>
+
+            <div class="q">
+              <label for="mainAction"><span class="num">3</span>What is the ONE main action a user takes?</label>
+              <input type="text" id="mainAction" placeholder="Check off a habit for today." />
+            </div>
+
+            <div class="q">
+              <span class="qlabel"><span class="num">4–6</span>Your three core features</span>
+              <fieldset class="feature">
+                <legend>Feature 1</legend>
+                <div class="grid">
+                  <input type="text" id="f0-name" placeholder="Name" aria-label="Feature 1 name" />
+                  <input type="text" id="f0-does" placeholder="What it does" aria-label="Feature 1 description" />
+                  <input type="text" id="f0-input" placeholder="Input" aria-label="Feature 1 input" />
+                  <input type="text" id="f0-output" placeholder="Output" aria-label="Feature 1 output" />
+                </div>
+              </fieldset>
+              <fieldset class="feature">
+                <legend>Feature 2</legend>
+                <div class="grid">
+                  <input type="text" id="f1-name" placeholder="Name" aria-label="Feature 2 name" />
+                  <input type="text" id="f1-does" placeholder="What it does" aria-label="Feature 2 description" />
+                  <input type="text" id="f1-input" placeholder="Input" aria-label="Feature 2 input" />
+                  <input type="text" id="f1-output" placeholder="Output" aria-label="Feature 2 output" />
+                </div>
+              </fieldset>
+              <fieldset class="feature">
+                <legend>Feature 3</legend>
+                <div class="grid">
+                  <input type="text" id="f2-name" placeholder="Name" aria-label="Feature 3 name" />
+                  <input type="text" id="f2-does" placeholder="What it does" aria-label="Feature 3 description" />
+                  <input type="text" id="f2-input" placeholder="Input" aria-label="Feature 3 input" />
+                  <input type="text" id="f2-output" placeholder="Output" aria-label="Feature 3 output" />
+                </div>
+              </fieldset>
+            </div>
+
+            <div class="q">
+              <span class="qlabel"><span class="num">7</span>Does it need user accounts / login?</span>
+              <label class="toggle-row"><input type="checkbox" id="accounts" /> Yes, users log in</label>
+            </div>
+
+            <div class="q">
+              <label for="data"><span class="num">8</span>What data does it store? (one thing per line)</label>
+              <textarea id="data" rows="3" placeholder="habits&#10;check-ins&#10;reminders"></textarea>
+            </div>
+
+            <div class="q">
+              <span class="qlabel"><span class="num">9</span>Which integrations does it need?</span>
+              <div class="chips" id="integrations">
+                <label class="chip"><input type="checkbox" id="int-stripe" /> Stripe</label>
+                <label class="chip"><input type="checkbox" id="int-email" /> Email</label>
+                <label class="chip"><input type="checkbox" id="int-auth" /> Auth provider</label>
+                <label class="chip"><input type="checkbox" id="int-file-upload" /> File upload</label>
+                <label class="chip"><input type="checkbox" id="int-maps" /> Maps</label>
+                <label class="chip"><input type="checkbox" id="int-analytics" /> Analytics</label>
+                <label class="chip"><input type="checkbox" id="int-ai" /> AI</label>
+              </div>
+            </div>
+
+            <div class="q">
+              <span class="qlabel"><span class="num">10</span>Where does it run?</span>
+              <div class="seg" role="radiogroup" aria-label="Deployment target">
+                <label for="dep-web" class="checked"><input type="radio" name="dep" id="dep-web" checked /> Web</label>
+                <label for="dep-mobile"><input type="radio" name="dep" id="dep-mobile" /> Mobile</label>
+                <label for="dep-desktop"><input type="radio" name="dep" id="dep-desktop" /> Desktop</label>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="primary" id="generateBtn">Generate spec</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ── Output ───────────────────────────────────────────────────── -->
+        <section class="card" id="output-card" aria-labelledby="output-h">
+          <div class="output-head">
+            <div>
+              <h2 id="output-h">Your spec</h2>
+              <p class="hint" style="margin:0;">Copy-paste-ready Markdown.</p>
+            </div>
+            <div class="actions" style="margin:0;">
+              <button type="button" class="ghost" id="downloadBtn">Download .md</button>
+              <button type="button" class="primary" id="copyBtn" disabled>Copy</button>
+            </div>
+          </div>
+          <p class="copy-note" id="copyNote" role="status" aria-live="polite"></p>
+          <ul class="msgs" id="messages" aria-live="polite"></ul>
+          <pre class="spec empty" id="output">Answer the questions and hit “Generate spec”. Your user stories, data model, component list, and API routes will appear here — ready to paste into your AI coding tool.</pre>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      VibeBuild is free and open source (MIT). Nothing you type leaves your browser.
+      <a href="https://github.com/Dukotah/vibebuild">View source on GitHub</a>.
+    </div>
+  </footer>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

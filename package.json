@@ -1,0 +1,27 @@
+{
+  "name": "vibebuild",
+  "version": "1.0.0",
+  "description": "Product spec generator for AI coding tools — answer 10 questions about your app idea and get user stories, a data model, a component list, and API routes, formatted to paste into Cursor, Bolt, v0, or Replit.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Dukotah",
+  "homepage": "https://dukotah.github.io/vibebuild/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Dukotah/vibebuild.git"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "vibe-coding",
+    "prd-generator",
+    "spec-generator",
+    "cursor",
+    "bolt",
+    "replit",
+    "ai-coding",
+    "product-spec",
+    "user-stories"
+  ]
+}
