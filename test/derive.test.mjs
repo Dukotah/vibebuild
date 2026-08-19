@@ -215,3 +215,49 @@ test('deriveSpec bundles all artifacts', () => {
 test('deriveSpec is deterministic', () => {
   assert.deepEqual(deriveSpec(FULL), deriveSpec(FULL));
 });
+
+// ── adversarial: identifier safety ────────────────────────────────────────────
+
+test('pascalCase never returns a digit-leading identifier', () => {
+  assert.equal(pascalCase('123'), 'N123');
+  assert.equal(pascalCase('3d models'), 'N3dModels');
+  assert.equal(pascalCase('!!!'), '');
+  assert.equal(pascalCase('日本語'), '');
+  assert.equal(pascalCase('check-ins'), 'CheckIns');
+});
+
+test('entityName is always a valid identifier or Record', () => {
+  // numeric-only labels must not become "123" (illegal class name)
+  assert.match(entityName('123'), /^[A-Za-z]/);
+  assert.equal(entityName('!!!'), 'Record');
+  assert.equal(entityName('   '), 'Record');
+  assert.equal(entityName('日本語'), 'Record');
+});
+
+test('buildDataModel: numeric/garbage labels yield legal entity names', () => {
+  const m = buildDataModel({ pitch: 'p', mainAction: 'm', features: [{ name: 'F', does: 'd' }], data: ['123', '!!!'], accounts: false });
+  for (const e of m) assert.match(e.name, /^[A-Za-z]/, `${e.name} must start with a letter`);
+});
+
+test('buildComponents: punctuation-only feature name still yields a named panel', () => {
+  const c = buildComponents({ pitch: 'p', mainAction: 'm', features: [{ name: '!!!', does: 'd' }], data: [], accounts: false });
+  const panels = c.components.filter((x) => x.kind === 'feature').map((x) => x.name);
+  assert.ok(panels.length === 1);
+  assert.notEqual(panels[0], 'Panel', 'panel must carry a real prefix, not bare "Panel"');
+  assert.match(panels[0], /^[A-Za-z].*Panel$/);
+});
+
+test('buildComponents: all component names are valid identifiers', () => {
+  const c = buildComponents({ pitch: 'p', mainAction: 'm', features: [{ name: '3d viewer', does: 'd' }], data: ['123', 'models'], accounts: true, integrations: ['stripe'] });
+  for (const comp of c.components) {
+    assert.match(comp.name, /^[A-Za-z][A-Za-z0-9]*$/, `${comp.name} is not a legal identifier`);
+  }
+});
+
+test('deriveSpec never throws on hostile input (huge, unicode, nulls)', () => {
+  const big = 'word '.repeat(3000);
+  assert.doesNotThrow(() => deriveSpec({ pitch: big, mainAction: big, features: [{ name: big, does: big }], data: [big, '日本語', '123', '!!!'], accounts: true, integrations: ['stripe', 'email', 'ai', 'maps', 'file-upload'] }));
+  assert.doesNotThrow(() => deriveSpec(null));
+  assert.doesNotThrow(() => deriveSpec(42));
+  assert.doesNotThrow(() => deriveSpec({ features: 'nope', data: 5 }));
+});

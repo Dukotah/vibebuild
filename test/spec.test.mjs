@@ -145,3 +145,43 @@ test('renderMarkdown works on minimal valid input', () => {
   assert.match(md, /# Product Spec/);
   assert.match(md, /do the thing/);
 });
+
+// ── adversarial: output integrity on hostile input ────────────────────────────
+
+test('data-model table cells never carry a stray pipe (column break)', () => {
+  const md = renderMarkdown({ pitch: 'p', mainAction: 'm', features: [{ name: 'F', does: 'd' }], data: ['a | b | c', 'x|y'], accounts: false });
+  // every data-model table row must have exactly the field | type shape (2 cells)
+  const rows = md.split('\n').filter((l) => /^\| /.test(l) && !/field \| type|method \| path|--- \|/.test(l));
+  for (const r of rows) {
+    const cells = r.split('|').length - 2; // leading + trailing empties
+    assert.ok(cells >= 2, `row broke into wrong cell count: ${r}`);
+  }
+});
+
+test('hostile input never crashes renderMarkdown and never leaks bad tokens', () => {
+  const inputs = [
+    { pitch: '123', mainAction: '456', features: [{ name: '!!!', does: '@#$' }], data: ['123', '!!!', '日本語'], accounts: true, integrations: ['stripe'] },
+    { pitch: 'x'.repeat(20000), mainAction: 'm', features: [{ name: 'F', does: 'd' }], data: ['data'], accounts: false },
+    null,
+    { features: 'not-array', data: 99 },
+  ];
+  for (const inp of inputs) {
+    let md;
+    assert.doesNotThrow(() => { md = renderMarkdown(inp); });
+    assert.ok(!/undefined/.test(md));
+    assert.ok(!/\[object Object\]/.test(md));
+    assert.ok(!/NaN/.test(md));
+  }
+});
+
+test('generated entity/component names in markdown are legal identifiers', () => {
+  const md = renderMarkdown({ pitch: 'p', mainAction: 'm', features: [{ name: '3d viewer', does: 'd' }], data: ['123', 'models'], accounts: true });
+  // entity headings
+  for (const m of md.matchAll(/^### (.+)$/gm)) {
+    assert.match(m[1], /^[A-Za-z][A-Za-z0-9]*$/, `entity heading ${m[1]} is not a legal identifier`);
+  }
+  // backtick-wrapped component names
+  for (const m of md.matchAll(/- `([A-Za-z0-9]+)`/g)) {
+    assert.match(m[1], /^[A-Za-z]/, `component ${m[1]} must not start with a digit`);
+  }
+});

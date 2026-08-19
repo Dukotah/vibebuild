@@ -32,13 +32,18 @@ export function pluralize(word) {
   return w + 's';
 }
 
-/** PascalCase an arbitrary phrase: "check in log" → "CheckInLog". */
+/** PascalCase an arbitrary phrase: "check in log" → "CheckInLog".
+ * Always yields a valid identifier prefix (starts with a letter) or '' if the
+ * phrase carries no usable letters. A leading digit is prefixed so the result
+ * is a legal class/entity name — "123" → "N123", "3d models" → "N3dModels". */
 export function pascalCase(phrase) {
-  return String(phrase || '')
+  const joined = String(phrase || '')
     .split(/[^A-Za-z0-9]+/)
     .filter(Boolean)
     .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
     .join('');
+  if (!joined) return '';
+  return /^[A-Za-z]/.test(joined) ? joined : 'N' + joined;
 }
 
 /** kebab-case a phrase for URL segments and file names. */
@@ -235,9 +240,12 @@ export function buildComponents(answers) {
     add(`${e.name}Card`, 'component', `Single ${lowerFirst(e.name)} in the list.`);
   }
 
+  let featureIdx = 0;
   for (const f of a.features) {
     if (isBlankFeature(f) || !f.name) continue;
-    add(`${pascalCase(f.name)}Panel`, 'feature', f.does || `Feature: ${f.name}.`);
+    featureIdx += 1;
+    const prefix = pascalCase(f.name) || `Feature${featureIdx}`;
+    add(`${prefix}Panel`, 'feature', f.does || `Feature: ${f.name}.`);
   }
 
   if (a.integrations.includes('stripe')) add('CheckoutButton', 'integration', 'Starts a Stripe Checkout session.');
