@@ -203,6 +203,23 @@ test('recommendStack: backend + db when data present', () => {
   assert.ok(stack.some((s) => /Stripe/.test(s)));
 });
 
+test('recommendStack: data but no accounts/integrations stays on localStorage', () => {
+  const stack = recommendStack({ pitch: 'x', mainAction: 'y', features: [{ name: 'F', does: 'd' }], data: ['recipes'], accounts: false, integrations: [] });
+  assert.ok(stack.some((s) => /localStorage/.test(s)), 'single-user data app should not force a server');
+  assert.ok(!stack.some((s) => /PostgreSQL/.test(s)));
+});
+
+test('recommendStack: Lovable target recommends Supabase for accounts', () => {
+  const stack = recommendStack({ pitch: 'x', mainAction: 'y', features: [{ name: 'F', does: 'd' }], accounts: true, data: ['notes'], target: 'lovable' });
+  assert.ok(stack.some((s) => /Supabase/.test(s)));
+  assert.ok(stack.some((s) => /Supabase Auth/.test(s)));
+});
+
+test('recommendStack: Replit target recommends its built-in backend', () => {
+  const stack = recommendStack({ pitch: 'x', mainAction: 'y', features: [{ name: 'F', does: 'd' }], accounts: true, target: 'replit' });
+  assert.ok(stack.some((s) => /Replit built-in/.test(s)));
+});
+
 test('deriveSpec bundles all artifacts', () => {
   const spec = deriveSpec(FULL);
   assert.ok(spec.stories.length > 0);

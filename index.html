@@ -3,8 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VibeBuild — Product Spec Generator for AI Coding Tools</title>
-  <meta name="description" content="Answer 10 questions about your app idea and get a structured spec — user stories, data model, component list, and API routes — ready to paste into Cursor, Bolt, v0, or Replit. Runs fully in your browser." />
+  <title>VibeBuild — Prompt & Spec Generator for AI Coding Tools</title>
+  <meta name="description" content="Turn a fuzzy app idea into a paste-ready build prompt or a full structured spec — user stories, data model, component list, API routes, non-goals, and definition of done — for Cursor, Bolt, Lovable, Replit, v0, or Claude Code. Runs fully in your browser." />
+
+  <!-- Open Graph / Twitter for shareable ProductHunt/Reddit links -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="VibeBuild — Prompt & Spec Generator for AI Coding Tools" />
+  <meta property="og:description" content="Two modes on one deterministic engine: a fast paste-ready build prompt or a full structured spec (data model, CRUD API, components, non-goals, definition of done) for Cursor, Bolt, Lovable, Replit, v0, and Claude Code. Browser-only, no signup." />
+  <meta property="og:url" content="https://github.com/Dukotah/vibebuild" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="VibeBuild — Prompt & Spec Generator for AI Coding Tools" />
+  <meta name="twitter:description" content="Stop the hallucination loop: paste a deterministic build prompt or full spec into your AI coding tool. Non-goals + definition-of-done built in. Browser-only." />
+
   <link rel="stylesheet" href="styles/main.css" />
 </head>
 <body>
@@ -15,8 +25,9 @@
         <div><h1>VibeBuild</h1></div>
       </div>
       <p class="tagline">
-        Answer 10 questions about your app idea and get a structured spec — user stories, data model,
-        component list, and API routes — formatted to paste straight into Cursor, Bolt, v0, or Replit.
+        Turn a fuzzy app idea into a paste-ready build prompt or a full structured spec —
+        user stories, data model, component list, and API routes, plus non-goals and a definition of
+        done — for Cursor, Bolt, Lovable, Replit, v0, or Claude Code.
         Everything runs in your browser. No account, no API, nothing uploaded.
       </p>
       <nav class="header-links" aria-label="Links">
@@ -32,11 +43,27 @@
       <div class="layout">
         <!-- ── The 10-question form ─────────────────────────────────────── -->
         <section class="card" id="builder" aria-labelledby="builder-h">
-          <h2 id="builder-h">Your idea, in 10 questions</h2>
-          <p class="hint">Fill what you can. Only the pitch, main action, and one feature are required.</p>
+          <h2 id="builder-h">Your idea</h2>
+          <p class="hint">Fill what you can. Only the pitch, main action, and one feature are required. Your draft auto-saves in this browser.</p>
 
-          <div class="examples" id="examples" aria-label="Load an example">
-            <span class="hint" style="align-self:center;margin:0 4px 0 0;">Try:</span>
+          <div class="modebar" role="radiogroup" aria-label="Output mode">
+            <button type="button" class="mode checked" id="mode-quick" role="radio" aria-checked="true">
+              ⚡ Quick prompt
+              <span class="mode-sub">A fast paste-ready build prompt</span>
+            </button>
+            <button type="button" class="mode" id="mode-deep" role="radio" aria-checked="false">
+              🧱 Full spec
+              <span class="mode-sub">Data model, CRUD API, components</span>
+            </button>
+          </div>
+
+          <div class="seedbar" aria-label="Start from a template">
+            <span class="hint" style="align-self:center;margin:0 4px 0 0;">Start from:</span>
+            <span id="seeds"></span>
+          </div>
+
+          <div class="examples" id="examples" aria-label="Load a worked example">
+            <span class="hint" style="align-self:center;margin:0 4px 0 0;">Or a worked example:</span>
           </div>
 
           <form onsubmit="return false;">
@@ -57,6 +84,8 @@
 
             <div class="q">
               <span class="qlabel"><span class="num">4–6</span>Your three core features</span>
+              <p class="hint" style="margin:-2px 0 8px;">Tap a tile to drop in a ready-made feature (it carries the implied behavior), or type your own below.</p>
+              <div class="tiles" id="tiles" aria-label="Feature tiles"></div>
               <fieldset class="feature">
                 <legend>Feature 1</legend>
                 <div class="grid">
@@ -118,8 +147,33 @@
               </div>
             </div>
 
+            <div class="q">
+              <label for="nonGoals"><span class="num">11</span>What should it NOT do? (out of scope — one per line)</label>
+              <p class="hint" style="margin:-2px 0 6px;">The single highest-leverage line against over-building. e.g. “No payroll processing”, “No bank connections in v1”.</p>
+              <textarea id="nonGoals" rows="3" placeholder="No admin dashboard in v1&#10;No native mobile app&#10;No AI features yet"></textarea>
+            </div>
+
+            <div class="q">
+              <label for="doneWhen"><span class="num">12</span>Definition of done — when is v1 finished? (one per line)</label>
+              <textarea id="doneWhen" rows="2" placeholder="A user can sign up and complete the main action&#10;Data persists across a reload"></textarea>
+            </div>
+
+            <div class="q">
+              <label for="target"><span class="num">13</span>Which AI coding tool will you paste this into?</label>
+              <select id="target">
+                <option value="generic">Any / not sure</option>
+                <option value="cursor">Cursor</option>
+                <option value="bolt">Bolt</option>
+                <option value="lovable">Lovable</option>
+                <option value="replit">Replit</option>
+                <option value="v0">v0</option>
+                <option value="claude">Claude Code</option>
+              </select>
+            </div>
+
             <div class="actions">
-              <button type="button" class="primary" id="generateBtn">Generate spec</button>
+              <button type="button" class="ghost" id="clearBtn">Clear draft</button>
+              <button type="button" class="primary" id="generateBtn">Regenerate</button>
             </div>
           </form>
         </section>
@@ -128,17 +182,27 @@
         <section class="card" id="output-card" aria-labelledby="output-h">
           <div class="output-head">
             <div>
-              <h2 id="output-h">Your spec</h2>
-              <p class="hint" style="margin:0;">Copy-paste-ready Markdown.</p>
+              <h2 id="output-h">Your output</h2>
+              <p class="hint" style="margin:0;" id="outputSub">Copy-paste-ready Markdown. Updates as you type.</p>
             </div>
             <div class="actions" style="margin:0;">
               <button type="button" class="ghost" id="downloadBtn">Download .md</button>
               <button type="button" class="primary" id="copyBtn" disabled>Copy</button>
             </div>
           </div>
+
+          <div class="meter" aria-label="Spec completeness">
+            <div class="meter-head">
+              <span class="meter-label">Spec strength</span>
+              <span class="meter-score" id="meterScore">0<span class="meter-max">/100</span></span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" id="meterFill" style="width:0%"></div></div>
+            <ul class="nudges" id="nudges" aria-live="polite"></ul>
+          </div>
+
           <p class="copy-note" id="copyNote" role="status" aria-live="polite"></p>
           <ul class="msgs" id="messages" aria-live="polite"></ul>
-          <pre class="spec empty" id="output">Answer the questions and hit “Generate spec”. Your user stories, data model, component list, and API routes will appear here — ready to paste into your AI coding tool.</pre>
+          <pre class="spec empty" id="output">Pick a template or start typing. Your build prompt (or full spec) appears here live — ready to paste into your AI coding tool.</pre>
         </section>
       </div>
     </div>

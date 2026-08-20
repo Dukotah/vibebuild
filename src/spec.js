@@ -9,6 +9,10 @@
 
 import { deriveSpec } from './derive.js';
 import { normalizeAnswers, isBlankFeature } from './model.js';
+import {
+  renderOperatingInstructions, renderNonGoals, renderDefinitionOfDone,
+  renderQuickPrompt, TARGET_LABELS,
+} from './prompt.js';
 
 /** Small helper: bulletize a list of strings. */
 function bullets(items) {
@@ -18,10 +22,13 @@ function bullets(items) {
 /** Render the "what we're building" preamble the AI reads first. */
 export function renderPreamble(answers) {
   const a = normalizeAnswers(answers);
+  const label = TARGET_LABELS[a.target] || TARGET_LABELS.generic;
   const lines = [];
   lines.push('# Product Spec');
   lines.push('');
-  lines.push('> Paste this whole document into your AI coding tool (Cursor, Bolt, v0, Replit) as the first message, then say: **"Build this. Ask me before making up any feature not in the spec."**');
+  lines.push(`> Paste this whole document into ${label} as the first message. It already tells the AI how to work — you do not need to add anything.`);
+  lines.push('');
+  lines.push(renderOperatingInstructions(a, { heading: true }));
   lines.push('');
   lines.push('## Overview');
   lines.push('');
@@ -142,19 +149,31 @@ export function renderMarkdown(answers) {
   const spec = deriveSpec(answers);
   const sections = [
     renderPreamble(spec.answers),
+    renderNonGoals(spec.answers),
     renderFeatures(spec.answers),
     renderStories(spec.stories),
     renderDataModel(spec.dataModel),
     renderComponents(spec.components),
     renderApi(spec.api),
     renderStack(spec.stack),
+    renderDefinitionOfDone(spec.answers),
     renderBuildOrder(spec),
   ].filter(Boolean);
   return sections.join('\n\n') + '\n';
 }
 
+/**
+ * Render the requested output. Two modes share the one derive engine:
+ *   - 'quick' → a compact, single-block paste-ready build prompt
+ *   - 'deep'  → the full structured spec document (data model, components, API)
+ * Defaults to deep for backward compatibility.
+ */
+export function render(answers, mode = 'deep') {
+  return mode === 'quick' ? renderQuickPrompt(answers) : renderMarkdown(answers);
+}
+
 /** Convenience: return both the derived object and its markdown. */
-export function build(answers) {
+export function build(answers, mode = 'deep') {
   const spec = deriveSpec(answers);
-  return { spec, markdown: renderMarkdown(answers) };
+  return { spec, markdown: render(answers, mode) };
 }

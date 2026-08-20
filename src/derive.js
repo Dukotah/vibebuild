@@ -324,14 +324,38 @@ export function recommendStack(answers) {
   else if (a.deployment === 'desktop') stack.push('Frontend: Electron + React + Vite');
   else stack.push('Frontend: React + Vite + TypeScript');
 
-  const needsServer = a.accounts || a.data.length > 0 || a.integrations.length > 0;
+  // Server needs are driven by real requirements, not just "has data" — a
+  // read-only or single-user data app can live entirely in localStorage.
+  const serverIntegrations = ['stripe', 'email', 'auth', 'file-upload', 'ai'];
+  const needsServer =
+    a.accounts || a.integrations.some((i) => serverIntegrations.includes(i));
+  const target = a.target;
+
   if (needsServer) {
-    stack.push('Backend: Node + Express (or Next.js API routes)');
-    stack.push('Database: PostgreSQL via Prisma');
+    if (target === 'lovable' || target === 'replit') {
+      // These builders ship an opinionated managed backend; recommend it.
+      stack.push(
+        target === 'lovable'
+          ? 'Backend + DB: Supabase (Postgres) with Row-Level Security for per-user data'
+          : 'Backend + DB: Replit built-in database + server (or Supabase if you need SQL)',
+      );
+    } else {
+      stack.push('Backend: Node + Express (or Next.js API routes)');
+      stack.push('Database: PostgreSQL via Prisma (or Supabase for a managed option)');
+    }
+  } else if (a.data.length > 0) {
+    // Has data to store but no accounts/integrations: keep it dead simple.
+    stack.push('Backend: none needed — persist locally with localStorage (or IndexedDB if data grows)');
   } else {
-    stack.push('Backend: none needed — pure client-side, persist to localStorage');
+    stack.push('Backend: none needed — pure client-side; persist any UI state to localStorage');
   }
-  if (a.accounts) stack.push('Auth: JWT sessions (or Clerk / Auth.js)');
+  if (a.accounts) {
+    stack.push(
+      target === 'lovable'
+        ? 'Auth: Supabase Auth'
+        : 'Auth: JWT sessions (or Clerk / Auth.js / Supabase Auth)',
+    );
+  }
   if (a.integrations.includes('stripe')) stack.push('Payments: Stripe Checkout + webhooks');
   if (a.integrations.includes('email')) stack.push('Email: Resend or Postmark');
   if (a.integrations.includes('file-upload')) stack.push('Storage: S3-compatible bucket + signed URLs');

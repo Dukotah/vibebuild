@@ -13,9 +13,18 @@ const FULL = EXAMPLES[0].answers; // habit tracker
 test('renderPreamble includes the paste instruction and overview facts', () => {
   const md = renderPreamble(FULL);
   assert.match(md, /# Product Spec/);
-  assert.match(md, /Cursor, Bolt, v0, Replit/);
+  assert.match(md, /Paste this whole document/);
   assert.match(md, /Accounts:\*\* Yes/);
   assert.match(md, /Deployment target:\*\* web/);
+});
+
+test('renderPreamble now carries the engineered operating-instruction block', () => {
+  const md = renderPreamble(FULL);
+  assert.match(md, /## How to work/);
+  assert.match(md, /small, verifiable steps/);
+  assert.match(md, /Propose the file\/folder structure first/);
+  assert.match(md, /Never put secrets/);
+  assert.match(md, /ask before adding it/);
 });
 
 test('renderFeatures numbers features and lists input/output', () => {

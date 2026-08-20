@@ -1,7 +1,7 @@
 {
   "name": "vibebuild",
-  "version": "1.0.0",
-  "description": "Product spec generator for AI coding tools — answer 10 questions about your app idea and get user stories, a data model, a component list, and API routes, formatted to paste into Cursor, Bolt, v0, or Replit.",
+  "version": "2.0.0",
+  "description": "Prompt & spec generator for AI coding tools — turn a fuzzy app idea into a fast paste-ready build prompt or a full structured spec (user stories, data model, CRUD API, components, non-goals, definition of done) for Cursor, Bolt, Lovable, Replit, v0, or Claude Code. Browser-only, zero-dependency.",
   "type": "module",
   "license": "MIT",
   "author": "Dukotah",
@@ -17,9 +17,13 @@
     "vibe-coding",
     "prd-generator",
     "spec-generator",
+    "prompt-generator",
     "cursor",
     "bolt",
+    "lovable",
     "replit",
+    "v0",
+    "claude-code",
     "ai-coding",
     "product-spec",
     "user-stories"
